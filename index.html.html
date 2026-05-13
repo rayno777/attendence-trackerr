@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Attendance Tracker</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f0f2f5; }
+        .card { background: white; padding: 20px; border-radius: 10px; max-width: 600px; margin: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { text-align: center; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px; cursor: pointer; border: none; border-radius: 5px; background: #007bff; color: white; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; }
+        .low { color: red; font-weight: bold; } /* Highlight < 75% */
+        .btn-p { background: #28a745; } /* Present button */
+        .btn-a { background: #dc3545; } /* Absent button */
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Attendance Tracker</h2>
+    
+    <div class="input-group">
+        <input type="text" id="nameInput" placeholder="Student Name">
+        <button onclick="addStudent()">Add Student</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>%</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="studentList"></tbody>
+    </table>
+</div>
+
+<script>
+    // Load data from browser memory (Backend Logic)
+    let students = JSON.parse(localStorage.getItem('myAttendance')) || [];
+
+    function addStudent() {
+        let name = document.getElementById('nameInput').value;
+        if (name) {
+            students.push({ name: name, attended: 0, total: 0 });
+            updateData();
+            document.getElementById('nameInput').value = "";
+        }
+    }
+
+    function mark(index, isPresent) {
+        students[index].total += 1;
+        if (isPresent) students[index].attended += 1;
+        updateData();
+    }
+
+    function updateData() {
+        // Save to browser memory
+        localStorage.setItem('myAttendance', JSON.stringify(students));
+        render();
+    }
+
+    function render() {
+        let html = "";
+        students.forEach((s, index) => {
+            let percent = s.total === 0 ? 0 : Math.round((s.attended / s.total) * 100);
+            let lowClass = percent < 75 && s.total > 0 ? 'low' : '';
+            
+            html += `<tr>
+                <td>${s.name}</td>
+                <td class="${lowClass}">${percent}%</td>
+                <td>
+                    <button class="btn-p" onclick="mark(${index}, true)">P</button>
+                    <button class="btn-a" onclick="mark(${index}, false)">A</button>
+                </td>
+            </tr>`;
+        });
+        document.getElementById('studentList').innerHTML = html;
+    }
+
+    render(); // Initial draw of the table
+</script>
+
+</body>
+</html>
